@@ -6,15 +6,27 @@
   <title>SOC Copilot – Incident Workbench (Mock)</title>
   <style>
     :root { --bg:#0b1020; --panel:#111a33; --card:#0f1730; --text:#e8eefc; --muted:#a8b3d6; --line:#223055; --ok:#2dd4bf; --warn:#fbbf24; --bad:#fb7185; --btn:#1f2a4d; }
-    *{box-sizing:border-box} body{margin:0;font:14px/1.4 system-ui,Segoe UI,Roboto;color:var(--text);background:linear-gradient(180deg,#070a14, #0b1020);}
-    header{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(11,16,32,.9);backdrop-filter: blur(8px);}
-    .brand{display:flex;gap:10px;align-items:center}
-    .pill{padding:4px 8px;border:1px solid var(--line);border-radius:999px;color:var(--muted)}
-    .layout{display:grid;grid-template-columns: 340px 1fr 360px;gap:12px;padding:12px;min-height:calc(100vh - 56px);}
+    *{box-sizing:border-box}
+    body{margin:0;font:14px/1.4 system-ui,Segoe UI,Roboto;color:var(--text);background:linear-gradient(180deg,#070a14, #0b1020);}
+    header{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(11,16,32,.9);backdrop-filter: blur(8px);z-index:10;}
+    .brand{display:flex;gap:10px;align-items:center;min-width:0}
+    .pill{padding:4px 8px;border:1px solid var(--line);border-radius:999px;color:var(--muted);white-space:nowrap}
+    .muted{color:var(--muted)} .sm{font-size:12px}
+
+    /* MOBILE-FIRST LAYOUT */
+    .layout{display:grid;grid-template-columns:1fr;gap:12px;padding:12px;min-height:calc(100vh - 56px);align-items:start;}
     .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
     .panel h3{margin:0;padding:10px 12px;border-bottom:1px solid var(--line);font-size:13px;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)}
     .pad{padding:12px}
-    .search{display:flex;gap:8px}
+
+    header .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+    header .brand .muted{display:none;}
+
+    .panel[data-role="assistant"]{order:3}
+    .panel[data-role="workbench"]{order:1}
+    .panel[data-role="inbox"]{order:2}
+
+    .search{display:flex;gap:8px;flex-direction:column}
     input,select,textarea{width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);outline:none}
     textarea{min-height:110px;resize:vertical}
     button{padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--btn);color:var(--text);cursor:pointer}
@@ -22,31 +34,53 @@
     .btn-primary{border-color:#2a3a6c;background:#24325c}
     .btn-danger{border-color:#7b2a3a;background:#3a1822}
     .btn-ghost{background:transparent}
+
     .list{display:flex;flex-direction:column}
     .item{padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer}
     .item:hover{background:rgba(255,255,255,.03)}
-    .row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+    .item.active{outline:2px solid rgba(255,255,255,.10);background:rgba(255,255,255,.03)}
+    .row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+
     .sev{font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--line)}
     .sev.high{color:#ffd6dd;border-color:#7b2a3a;background:rgba(251,113,133,.12)}
     .sev.med{color:#ffe7b5;border-color:#6a4a12;background:rgba(251,191,36,.12)}
     .sev.low{color:#c9fff4;border-color:#0f5a4d;background:rgba(45,212,191,.12)}
-    .muted{color:var(--muted)} .sm{font-size:12px}
-    .tabs{display:flex;gap:6px;padding:10px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.02)}
-    .tab{padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--muted)}
+    .sev.info{color:#d7ddff;border-color:#33406a;background:rgba(120,140,255,.10)}
+
+    .tabs{display:flex;gap:6px;padding:10px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.02);overflow-x:auto;-webkit-overflow-scrolling:touch;}
+    .tabs::-webkit-scrollbar{height:6px}
+    .tab{padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--muted);white-space:nowrap;flex:0 0 auto}
     .tab.active{background:rgba(255,255,255,.06);color:var(--text)}
-    .grid2{display:grid;grid-template-columns: 1fr 1fr;gap:10px}
+
+    .grid2{display:grid;grid-template-columns:1fr;gap:10px}
     .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
     .kpi{display:flex;gap:10px;align-items:center}
     .dot{width:9px;height:9px;border-radius:50%}
-    .dot.ok{background:var(--ok)} .dot.warn{background:var(--warn)} .dot.bad{background:var(--bad)}
+    .dot.ok{background:#2dd4bf} .dot.warn{background:#fbbf24} .dot.bad{background:#fb7185}
+
     .timeline{display:flex;flex-direction:column;gap:8px}
-    .t{display:grid;grid-template-columns: 90px 1fr;gap:10px}
+    .t{display:grid;grid-template-columns:1fr;gap:8px}
     .t time{color:var(--muted);font-size:12px}
+
     .actions{display:flex;gap:8px;flex-wrap:wrap}
-    .split{display:flex;gap:8px}
-    .split > *{flex:1}
+    .actions button{flex:1 1 160px}
+
     .hide{display:none}
     .kbd{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:12px;color:#cfe0ff}
+
+    @media (min-width: 720px){
+      header .brand .muted{display:inline;}
+      .search{flex-direction:row}
+      .grid2{grid-template-columns:1fr 1fr}
+      .t{grid-template-columns:90px 1fr}
+    }
+    @media (min-width: 1100px){
+      .layout{grid-template-columns:340px 1fr 360px;}
+      .panel[data-role="inbox"]{order:1}
+      .panel[data-role="workbench"]{order:2}
+      .panel[data-role="assistant"]{order:3}
+      .actions button{flex:0 0 auto}
+    }
   </style>
 </head>
 <body>
@@ -56,53 +90,14 @@
     <span class="muted sm">Click-first • Progressive disclosure • Opinionated defaults</span>
   </div>
   <div class="row" style="gap:8px">
-    <span class="pill sm">Status: Active</span>
+    <span class="pill sm" id="hdrStatus">Status: Active</span>
     <span class="pill sm">Audit: Enabled</span>
   </div>
 </header>
 
 <div class="layout">
-  <!-- LEFT: Inbox -->
-  <section class="panel">
-    <h3>Inbox</h3>
-    <div class="pad">
-      <div class="search">
-        <input placeholder="Search incidents (no typing required for actions)" />
-        <select>
-          <option>All severities</option><option>High</option><option>Medium</option><option>Low</option>
-        </select>
-      </div>
-    </div>
-    <div class="list" id="inbox">
-      <div class="item" onclick="selectIncident('INC-2026-00127')">
-        <div class="row">
-          <strong>INC-2026-00127</strong>
-          <span class="sev high">High</span>
-        </div>
-        <div class="sm muted">Suspicious Sign-in • Geo anomaly + MFA failures</div>
-        <div class="sm muted">Last update: 2026-01-11 14:32 UTC</div>
-      </div>
-      <div class="item" onclick="selectIncident('INC-2026-00131')">
-        <div class="row">
-          <strong>INC-2026-00131</strong>
-          <span class="sev med">Medium</span>
-        </div>
-        <div class="sm muted">Anonymous Proxy Detected • VPN suspected</div>
-        <div class="sm muted">Last update: 2026-01-12 09:10 UTC</div>
-      </div>
-      <div class="item" onclick="selectIncident('INC-2026-00144')">
-        <div class="row">
-          <strong>INC-2026-00144</strong>
-          <span class="sev low">Low</span>
-        </div>
-        <div class="sm muted">Unpopular Website • Single endpoint hit</div>
-        <div class="sm muted">Last update: 2026-01-12 18:05 UTC</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- CENTER: Incident workbench -->
-  <section class="panel">
+  <!-- WORKBENCH -->
+  <section class="panel" data-role="workbench">
     <h3>Incident Workbench</h3>
 
     <div class="pad">
@@ -111,8 +106,9 @@
           <div class="row">
             <div>
               <div class="muted sm">Selected</div>
-              <div style="font-size:16px;font-weight:700" id="incId">INC-2026-00127</div>
-              <div class="muted sm" id="incTitle">Suspicious Sign-in / Possible Account Compromise</div>
+              <div style="font-size:16px;font-weight:700" id="incId">INC-260756</div>
+              <div class="muted sm" id="incTitle">CR0009-Impact-T1078.004-Interactive User Signin from Outside of US and Canada</div>
+              <div class="muted sm" id="incMeta">Severity: High • Status: Active • Time: 1/7/2026, 4:23 PM</div>
             </div>
             <div style="text-align:right">
               <div class="muted sm">Confidence</div>
@@ -124,12 +120,12 @@
 
         <div class="card">
           <div class="muted sm">Opinionated Default</div>
-          <div class="kpi"><span class="dot bad"></span><strong>Contain identity + revoke sessions</strong></div>
-          <div class="sm muted">Rationale: Geo anomaly + repeated MFA failures + privileged account.</div>
+          <div class="kpi"><span class="dot bad"></span><strong id="defaultAction">Contain identity + revoke sessions</strong></div>
+          <div class="sm muted" id="defaultRationale">Rationale: Geo anomaly pattern for interactive sign-in outside allowlist.</div>
         </div>
       </div>
 
-      <div class="tabs">
+      <div class="tabs" aria-label="Incident tabs">
         <button class="tab active" data-tab="summary" onclick="showTab('summary', this)">Summary</button>
         <button class="tab" data-tab="timeline" onclick="showTab('timeline', this)">Timeline</button>
         <button class="tab" data-tab="explain" onclick="showTab('explain', this)">Explainability</button>
@@ -141,11 +137,12 @@
       <div id="tab-summary" class="pad">
         <div class="grid2">
           <div class="card">
-            <div class="muted sm">Key Entities</div>
-            <div class="sm"><span class="muted">User:</span> admin.j.smith@company.com</div>
-            <div class="sm"><span class="muted">IP:</span> 203.0.113.45</div>
-            <div class="sm"><span class="muted">Location:</span> São Paulo, BR</div>
-            <div class="sm"><span class="muted">App:</span> Azure Portal</div>
+            <div class="muted sm">Key fields (mock)</div>
+            <div class="sm"><span class="muted">Incident #:</span> <span id="kIncident">260756</span></div>
+            <div class="sm"><span class="muted">Title:</span> <span id="kTitle">CR0009-Impact...</span></div>
+            <div class="sm"><span class="muted">Severity:</span> <span id="kSev">High</span></div>
+            <div class="sm"><span class="muted">Status:</span> <span id="kStatus">Active</span></div>
+            <div class="sm"><span class="muted">Time:</span> <span id="kTime">1/7/2026, 4:23 PM</span></div>
           </div>
           <div class="card">
             <div class="muted sm">Recommended Next</div>
@@ -163,24 +160,24 @@
       <div id="tab-timeline" class="pad hide">
         <div class="timeline">
           <div class="t">
-            <time>14:32</time>
+            <time>+0m</time>
             <div class="card">
               <strong>Detection triggered</strong>
-              <div class="sm muted">Rule: Geo anomaly + MFA failures</div>
+              <div class="sm muted">Rule correlation based on sign-in anomaly pattern.</div>
             </div>
           </div>
           <div class="t">
-            <time>14:33</time>
+            <time>+5m</time>
             <div class="card">
-              <strong>Multiple failed MFA challenges</strong>
-              <div class="sm muted">3 failures within 5 minutes</div>
+              <strong>Context enrichment</strong>
+              <div class="sm muted">Identity / risk signals linked for explainability.</div>
             </div>
           </div>
           <div class="t">
-            <time>14:41</time>
+            <time>+10m</time>
             <div class="card">
-              <strong>Privileged role activity observed</strong>
-              <div class="sm muted">AuditLog correlation</div>
+              <strong>Recommended resolution ready</strong>
+              <div class="sm muted">Auto-Resolve vs step-by-step available.</div>
             </div>
           </div>
         </div>
@@ -190,24 +187,22 @@
       <div id="tab-explain" class="pad hide">
         <div class="grid2">
           <div class="card">
-            <div class="muted sm">Detection signals used</div>
-            <div class="sm"><span class="dot bad"></span> Unusual country (outside allowlist)</div>
-            <div class="sm"><span class="dot warn"></span> New IP not seen in 30 days</div>
-            <div class="sm"><span class="dot bad"></span> MFA failures burst</div>
-            <div class="sm"><span class="dot warn"></span> Sensitive app accessed</div>
+            <div class="muted sm">Detection signals used (mock)</div>
+            <div class="sm"><span class="dot bad"></span> Unusual geo / sign-in pattern</div>
+            <div class="sm"><span class="dot warn"></span> New source characteristics vs baseline</div>
+            <div class="sm"><span class="dot warn"></span> Sensitive workflow implicated</div>
           </div>
           <div class="card">
-            <div class="muted sm">False positive checks performed</div>
-            <div class="sm"><span class="dot ok"></span> Known VPN ranges checked (no match)</div>
-            <div class="sm"><span class="dot ok"></span> Prior travel pattern checked (no history)</div>
-            <div class="sm"><span class="dot ok"></span> Baseline device/app checked (new device)</div>
+            <div class="muted sm">False positive checks performed (mock)</div>
+            <div class="sm"><span class="dot ok"></span> VPN / proxy allowlist checked</div>
+            <div class="sm"><span class="dot ok"></span> Historical baseline compared</div>
           </div>
         </div>
 
         <div class="card" style="margin-top:10px">
-          <div class="muted sm">Confidence score calculation</div>
-          <div class="sm">Score = Σ(signal_weight × signal_value) − Σ(fp_penalties)</div>
-          <div class="sm muted">Breakdown (example): Geo(0.30) + MFA(0.35) + NewIP(0.12) + Privileged(0.10) − VPN_FP(0.05) = <strong>0.82</strong></div>
+          <div class="muted sm">Confidence score calculation (mock)</div>
+          <div class="sm">Score = Σ(weight × signal) − Σ(fp_penalties)</div>
+          <div class="sm muted">Displayed as a transparent breakdown for auditability.</div>
         </div>
       </div>
 
@@ -222,20 +217,19 @@
               <option>EDR (Defender)</option>
               <option>Network (Proxy/DNS)</option>
             </select>
-            <div class="muted sm" style="margin-top:10px">Query / detection logic used</div>
+            <div class="muted sm" style="margin-top:10px">Query / detection logic used (mock)</div>
             <pre class="kbd" style="white-space:pre-wrap;margin:8px 0 0">
 SigninLogs
 | where TimeGenerated > ago(14d)
-| where UserPrincipalName == "admin.j.smith@company.com"
-| where LocationDetails.countryOrRegion !in ("Canada","United States")
+| where UserPrincipalName == "<user>"
+| where Country !in ("Canada","United States")
             </pre>
           </div>
           <div class="card">
-            <div class="muted sm">Raw log (read-only)</div>
+            <div class="muted sm">Raw log (read-only) (mock)</div>
             <pre class="kbd" style="white-space:pre-wrap;margin:8px 0 0">
-2026-01-11T14:32:18Z  SignIn  Result=Success  IP=203.0.113.45  Country=BR  App=Azure Portal
-2026-01-11T14:33:05Z  MFA     Result=Fail     Method=Push     Detail=User denied
-2026-01-11T14:33:41Z  MFA     Result=Fail     Method=Push     Detail=No response
+2026-01-07T21:23Z  SignIn  Result=Success  Country=Outside allowlist
+2026-01-07T21:26Z  Risk   Signal=Elevated
             </pre>
             <div class="actions" style="margin-top:8px">
               <button>Open in Source</button>
@@ -280,13 +274,32 @@ SigninLogs
     </div>
   </section>
 
-  <!-- RIGHT: Assistant -->
-  <aside class="panel">
+  <!-- INBOX -->
+  <section class="panel" data-role="inbox">
+    <h3>Inbox</h3>
+    <div class="pad">
+      <div class="search">
+        <input id="searchInput" placeholder="Search by incident # or title" />
+        <select id="sevFilter">
+          <option value="">All severities</option>
+          <option value="High">High</option>
+          <option value="Medium">Medium</option>
+          <option value="Low">Low</option>
+          <option value="Informational">Informational</option>
+        </select>
+      </div>
+      <div class="sm muted" style="margin-top:8px" id="resultCount">—</div>
+    </div>
+    <div class="list" id="inboxList"></div>
+  </section>
+
+  <!-- ASSISTANT -->
+  <aside class="panel" data-role="assistant">
     <h3>Assistant</h3>
     <div class="pad">
       <div class="card">
         <div class="muted sm">Suggested summary</div>
-        <div class="sm">Unusual sign-in from BR with repeated MFA failures for privileged account. Recommend containment and session revocation.</div>
+        <div class="sm" id="assistantSummary">Select an incident to see a suggested summary.</div>
         <div class="actions" style="margin-top:8px">
           <button onclick="showTab('explain', document.querySelector('[data-tab=explain]'))">Show reasoning</button>
           <button onclick="showTab('resolution', document.querySelector('[data-tab=resolution]'))">Resolve now</button>
@@ -296,8 +309,8 @@ SigninLogs
         <div class="muted sm">Analyst notes</div>
         <textarea placeholder="Optional notes (not required for standard workflows)"></textarea>
         <div class="actions" style="margin-top:8px">
-          <button>Save notes</button>
-          <button class="btn-ghost">Attach evidence</button>
+          <button onclick="logAction('Notes saved (mock)')">Save notes</button>
+          <button class="btn-ghost" onclick="logAction('Evidence attached (mock)')">Attach evidence</button>
         </div>
       </div>
     </div>
@@ -305,18 +318,99 @@ SigninLogs
 </div>
 
 <script>
+  /* Mock incidents selected from IncidentData.xlsx (key fields only):
+     - IncidentNumber
+     - Title
+     - Severity
+     - Status
+     - TimeGenerated [Local Time]
+     - ProviderName
+  */
+  const INCIDENTS = [
+    { n: 260753, title: "CR0003-Credential Access - T1110-Possible Password Spray Attack involving one user", sev: "Medium", status: "Active", time: "1/7/2026, 4:38:54 PM", provider: "Microsoft XDR" },
+    { n: 260756, title: "CR0009-Impact-T1078.004-Interactive User Signin from Outside of US and Canada", sev: "High", status: "Active", time: "1/7/2026, 4:23:58 PM", provider: "Microsoft XDR" },
+    { n: 260747, title: "Multi-stage incident involving multiple users reported by multiple sources", sev: "High", status: "Active", time: "1/7/2026, 4:20:53 PM", provider: "Microsoft XDR" },
+
+    { n: 258386, title: "Correlate Unfamiliar sign-in properties and atypical travel alerts involving one user", sev: "High", status: "Closed", time: "12/9/2025, 9:52:03 PM", provider: "Microsoft XDR" },
+    { n: 258421, title: "Brute force attack against a Cloud PC involving one user", sev: "Medium", status: "Closed", time: "12/8/2025, 8:06:30 PM", provider: "Microsoft XDR" },
+    { n: 259132, title: "'Wacatac' malware was detected during a scheduled scan", sev: "Informational", status: "Closed", time: "12/16/2025, 9:51:16 PM", provider: "Microsoft XDR" },
+  ];
+
+  function sevClass(sev){
+    const s = (sev || "").toLowerCase();
+    if(s==="high") return "high";
+    if(s==="medium") return "med";
+    if(s==="low") return "low";
+    return "info";
+  }
+
+  function confidenceFor(inc){
+    // Simple mock heuristic (replace later with real model output)
+    if(inc.status === "Active" && inc.sev === "High") return 0.82;
+    if(inc.status === "Active" && inc.sev === "Medium") return 0.71;
+    if(inc.sev === "High") return 0.66;
+    if(inc.sev === "Medium") return 0.54;
+    return 0.34;
+  }
+
+  function defaultActionFor(inc){
+    if(/password spray/i.test(inc.title)) return { action: "Throttle + block IPs + force password reset", why: "Rationale: password spray indicators on a single identity." };
+    if(/signin.*outside/i.test(inc.title)) return { action: "Contain identity + revoke sessions", why: "Rationale: interactive sign-in outside geo allowlist pattern." };
+    if(/multi-stage/i.test(inc.title)) return { action: "Escalate to IR + contain affected identities", why: "Rationale: multi-stage correlated activity across multiple sources/users." };
+    if(/wacatac/i.test(inc.title)) return { action: "Verify remediation + hunt for recurrence", why: "Rationale: malware detection requires validation and recurrence checks." };
+    if(/brute force/i.test(inc.title)) return { action: "Block source + validate no successful auth", why: "Rationale: brute force pattern on Cloud PC." };
+    return { action: "Review signals + decide resolution mode", why: "Rationale: standard triage path." };
+  }
+
+  function renderInbox(){
+    const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+    const sev = document.getElementById("sevFilter").value;
+    const list = document.getElementById("inboxList");
+    list.innerHTML = "";
+
+    const filtered = INCIDENTS.filter(x => {
+      const matchesQ = !q || String(x.n).includes(q) || (x.title || "").toLowerCase().includes(q);
+      const matchesSev = !sev || x.sev === sev;
+      return matchesQ && matchesSev;
+    });
+
+    document.getElementById("resultCount").textContent =
+      `${filtered.length} result(s) • ${INCIDENTS.length} total sample incident(s)`;
+
+    filtered.forEach((x, idx) => {
+      const div = document.createElement("div");
+      div.className = "item";
+      div.setAttribute("data-inc", x.n);
+      div.onclick = () => selectIncident(x.n);
+
+      div.innerHTML = `
+        <div class="row">
+          <strong>INC-${x.n}</strong>
+          <span class="sev ${sevClass(x.sev)}">${x.sev}</span>
+        </div>
+        <div class="sm muted">${escapeHtml(x.title)}</div>
+        <div class="sm muted">${x.status} • ${escapeHtml(x.time)} • ${escapeHtml(x.provider)}</div>
+      `;
+      list.appendChild(div);
+    });
+
+    if(filtered.length === 0){
+      const empty = document.createElement("div");
+      empty.className = "pad muted sm";
+      empty.textContent = "No matches. Try clearing search or changing severity.";
+      list.appendChild(empty);
+    }
+  }
+
   function showTab(name, btn){
     document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
     if(btn) btn.classList.add('active');
-
     ['summary','timeline','explain','evidence','resolution'].forEach(t=>{
       document.getElementById('tab-' + t).classList.toggle('hide', t !== name);
     });
   }
 
-  function openResolution(){
-    showTab('resolution', document.querySelector('[data-tab=resolution]'));
-  }
+  function openResolution(){ showTab('resolution', document.querySelector('[data-tab=resolution]')); }
 
   function toggleSteps(on){
     document.getElementById('steps').classList.toggle('hide', !on);
@@ -332,7 +426,7 @@ SigninLogs
 
   function closeIncident(){
     logAction('Incident closed as benign (manual)');
-    document.querySelector('header .pill').textContent = 'Status: Closed';
+    document.getElementById("hdrStatus").textContent = "Status: Closed";
   }
 
   function logAction(msg){
@@ -342,22 +436,53 @@ SigninLogs
     a.textContent += `[${ts}] ${msg}\n`;
   }
 
-  function selectIncident(id){
-    document.getElementById('incId').textContent = id;
-    // Mock switch (minimal)
-    if(id==='INC-2026-00131'){
-      document.getElementById('incTitle').textContent = 'Anonymous Proxy Detected';
-      document.getElementById('confScore').textContent = '0.61';
-    } else if(id==='INC-2026-00144'){
-      document.getElementById('incTitle').textContent = 'Unpopular Website Detected';
-      document.getElementById('confScore').textContent = '0.34';
-    } else {
-      document.getElementById('incTitle').textContent = 'Suspicious Sign-in / Possible Account Compromise';
-      document.getElementById('confScore').textContent = '0.82';
-    }
+  function selectIncident(num){
+    const inc = INCIDENTS.find(x => x.n === num);
+    if(!inc) return;
+
+    // highlight selected
+    document.querySelectorAll(".item").forEach(el => el.classList.toggle("active", Number(el.getAttribute("data-inc")) === num));
+
+    // populate workbench
+    document.getElementById('incId').textContent = `INC-${inc.n}`;
+    document.getElementById('incTitle').textContent = inc.title;
+    document.getElementById('incMeta').textContent = `Severity: ${inc.sev} • Status: ${inc.status} • Time: ${inc.time}`;
+    document.getElementById('confScore').textContent = confidenceFor(inc).toFixed(2);
+
+    // key fields
+    document.getElementById('kIncident').textContent = inc.n;
+    document.getElementById('kTitle').textContent = inc.title;
+    document.getElementById('kSev').textContent = inc.sev;
+    document.getElementById('kStatus').textContent = inc.status;
+    document.getElementById('kTime').textContent = inc.time;
+
+    // assistant + defaults
+    const d = defaultActionFor(inc);
+    document.getElementById("defaultAction").textContent = d.action;
+    document.getElementById("defaultRationale").textContent = d.why;
+    document.getElementById("assistantSummary").textContent =
+      `${inc.sev} severity incident (${inc.status}). ${d.action}. ${d.why.replace("Rationale: ","")}`;
+
     showTab('summary', document.querySelector('[data-tab=summary]'));
-    logAction('Selected incident: ' + id);
+    logAction(`Selected incident: INC-${inc.n}`);
   }
+
+  function escapeHtml(str){
+    return String(str || "")
+      .replaceAll("&","&amp;")
+      .replaceAll("<","&lt;")
+      .replaceAll(">","&gt;")
+      .replaceAll('"',"&quot;")
+      .replaceAll("'","&#039;");
+  }
+
+  // Enable search
+  document.getElementById("searchInput").addEventListener("input", renderInbox);
+  document.getElementById("sevFilter").addEventListener("change", renderInbox);
+
+  // Initial render + select a default
+  renderInbox();
+  selectIncident(260756);
 </script>
 </body>
 </html>
